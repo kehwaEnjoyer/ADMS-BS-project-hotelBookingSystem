@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Horizon Hotel - Reception Workspace</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl">
+                    <i data-lucide="hotel" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-slate-900">Grand Horizon Hotel</h1>
+                    <p class="text-xs text-slate-500 font-semibold tracking-wide uppercase">Reception Operations Desk</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                <div class="px-3 py-1 text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Live Engine Link
+                </div>
+                <div class="text-xs bg-white text-slate-700 px-3 py-1 rounded-md border border-slate-200/60 font-mono shadow-xs">
+                    frontdesk_user
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        
+        <!-- Action Notification Toast Block -->
+        <div id="toast-box" class="hidden mb-6 p-4 rounded-xl border transition-all duration-300 flex items-start gap-3">
+            <div id="toast-icon" class="mt-0.5"></div>
+            <div class="flex-1">
+                <h4 id="toast-title" class="font-bold text-sm"></h4>
+                <p id="toast-desc" class="text-xs opacity-90 mt-0.5 font-medium"></p>
+            </div>
+            <button onclick="closeToast()" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Navigation Workspaces Tabs -->
+        <div class="flex border-b border-slate-200 gap-2 mb-8 overflow-x-auto whitespace-nowrap">
+            <button onclick="switchTab('bookings')" id="btn-tab-bookings" class="tab-btn px-5 py-3 border-b-2 border-indigo-600 text-indigo-600 font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i> Master Bookings Log
+            </button>
+            <button onclick="switchTab('waitlist')" id="btn-tab-waitlist" class="tab-btn px-5 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium text-sm flex items-center gap-2 transition-all cursor-pointer">
+                <i data-lucide="git-pull-request" class="w-4 h-4"></i> Customer Waitlist Queue
+            </button>
+            <button onclick="switchTab('guests')" id="btn-tab-guests" class="tab-btn px-5 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium text-sm flex items-center gap-2 transition-all cursor-pointer">
+                <i data-lucide="users" class="w-4 h-4"></i> Guest Directory
+            </button>
+            <button onclick="switchTab('roomtypes')" id="btn-tab-roomtypes" class="tab-btn px-5 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium text-sm flex items-center gap-2 transition-all cursor-pointer">
+                <i data-lucide="layers" class="w-4 h-4"></i> Room Categories
+            </button>
+            <button onclick="switchTab('desk-ops')" id="btn-tab-desk-ops" class="tab-btn px-5 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium text-sm flex items-center gap-2 transition-all ml-auto bg-indigo-50 hover:bg-indigo-100/70 !text-indigo-700 rounded-t-xl cursor-pointer">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> Desk Actions Console
+            </button>
+        </div>
+
+        <!-- SECTION: MASTER BOOKINGS WORKSPACE -->
+        <section id="panel-bookings" class="tab-panel space-y-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 tracking-tight">Active Reservations Workspace</h3>
+                    <p class="text-xs text-slate-500">Atomic status orchestration backed by native database lifecycle validations.</p>
+                </div>
+                <button onclick="syncCoreOperationalData()" class="text-xs bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold shadow-xs cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Workspace
+                </button>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/70 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="p-4">ID</th>
+                                <th class="p-4">Guest Reference</th>
+                                <th class="p-4">Assigned Room</th>
+                                <th class="p-4">Timeline (In / Out)</th>
+                                <th class="p-4">Total Price</th>
+                                <th class="p-4">Operational Status</th>
+                                <th class="p-4 text-right">Desk Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: CUSTOMER WAITLIST WORKSPACE -->
+        <section id="panel-waitlist" class="tab-panel hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 tracking-tight">Displaced Customer Pipeline</h3>
+                    <p class="text-xs text-slate-500">Queued guests auto-allocated immediately as inventory or timeline blocks clear.</p>
+                </div>
+                <button onclick="refreshWaitlist()" class="text-xs bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold shadow-xs cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh System
+                </button>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/70 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="p-4">Waitlist ID</th>
+                                <th class="p-4">Guest Target</th>
+                                <th class="p-4">Desired Room Type</th>
+                                <th class="p-4">Requested Check-In Window</th>
+                                <th class="p-4">Log Timestamp</th>
+                                <th class="p-4">Workflow Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="waitlist-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: GUEST DIRECTORY ARCHIVE -->
+        <section id="panel-guests" class="tab-panel hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 tracking-tight">Active Guest Directory Matrix</h3>
+                    <p class="text-xs text-slate-500">Comprehensive customer profiles registered inside core system catalog records.</p>
+                </div>
+                <button onclick="refreshGuests()" class="text-xs bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold shadow-xs cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Accounts
+                </button>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/70 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="p-4">Guest ID</th>
+                                <th class="p-4">First Name</th>
+                                <th class="p-4">Last Name</th>
+                                <th class="p-4">Contact Detail</th>
+                                <th class="p-4">Email Anchor</th>
+                                <th class="p-4">Registration Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guests-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ROOM TIER LAYOUT -->
+        <section id="panel-roomtypes" class="tab-panel hidden space-y-4">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 tracking-tight">Authorized Inventory Tiers</h3>
+                <p class="text-xs text-slate-500">Baseline structural feature configurations and tariff matrices mapping to room rows.</p>
+            </div>
+            <div id="roomtypes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- SECTION: CENTRAL CONSOLE OPERATIONS ACTION PANEL -->
+        <section id="panel-desk-ops" class="tab-panel hidden">
+            <div class="max-w-2xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                
+                <div class="p-6 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h3 id="ops-title" class="text-lg font-bold text-slate-900 tracking-tight">Execute Reception Override Booking</h3>
+                        <p id="ops-desc" class="text-xs text-slate-500 mt-0.5">Saves manual bookings bypassing front-facing logic tiers.</p>
+                    </div>
+                    <div class="bg-slate-200/80 p-1 rounded-xl flex gap-1 border border-slate-300/40 shrink-0 shadow-inner">
+                        <button onclick="toggleOpsForm('book')" id="toggle-ops-book" class="px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-xs bg-white text-indigo-700 cursor-pointer">
+                            Direct Book
+                        </button>
+                        <button onclick="toggleOpsForm('waitlist')" id="toggle-ops-waitlist" class="px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                            Queue Waitlist
+                        </button>
+                        <button onclick="toggleOpsForm('guest')" id="toggle-ops-guest" class="px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                            New Guest
+                        </button>
+                    </div>
+                </div>
+
+                <form id="desk-ops-form" onsubmit="handleOpsFormSubmit(event)" class="p-6 space-y-5">
+                    
+                    <!-- WRAPPER: REGISTRATION FIELDS (GUEST PROFILE MODE) -->
+                    <div id="wrapper-guest-registration-fields" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">First Name (f_name) *</label>
+                                <input type="text" id="form-guest-fname" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Last Name (last_name)</label>
+                                <input type="text" id="form-guest-lname" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Contact Info String</label>
+                                <input type="text" id="form-guest-contact" placeholder="Phone, physical address or notes" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Email Anchor Address</label>
+                                <input type="email" id="form-guest-email" placeholder="name@domain.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WRAPPER: RESERVATION SELECTOR FIELDS (BOOKING & WAITLIST MODES) -->
+                    <div id="wrapper-transactional-reservation-fields" class="space-y-5">
+                        
+                        <!-- SEARCHABLE FILTER DROP COMBOBOX FIELD -->
+                        <div class="relative">
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Search Registered Guest Profile *</label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-4 text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
+                                <input type="text" id="guest-search-input" oninput="filterGuestDropdownLookup()" placeholder="Type customer first or last name to look up profile..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-4 py-2.5 text-sm focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none">
+                                <input type="hidden" id="form-guest-id">
+                            </div>
+                            
+                            <!-- Dropdown overlay box links directly to keystrokes tracking -->
+                            <div id="guest-search-results-box" class="hidden absolute left-0 right-0 mt-1 max-h-48 bg-white border border-slate-200 shadow-lg rounded-xl overflow-y-auto z-50 divide-y divide-slate-100"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Room Type Selection Code *</label>
+                                <select id="form-room-type" onchange="handleRoomTypeSelectionChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none">
+                                    <option value="" disabled selected>Loading system types...</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Arrival In</label>
+                                    <input type="date" id="form-checkin" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none" onchange="recalculateTimelineBounds()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Departure Out</label>
+                                    <input type="date" id="form-checkout" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none" onchange="recalculateTimelineBounds()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="wrapper-booking-only-fields" class="space-y-5">
+                            <div class="p-4 bg-indigo-50/50 border border-indigo-100 rounded-xl space-y-3">
+                                <label class="block text-xs font-bold text-indigo-900 uppercase tracking-wide">Available Rooms For Selected Duration</label>
+                                <div id="duration-alert" class="text-xs text-slate-500 italic pb-1">Please select a validated profile, room tier and timeframe window bounding blocks.</div>
+                                <div id="available-rooms-container" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-32 overflow-y-auto"></div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Calculated Tariff Price ($)</label>
+                                <div class="relative">
+                                    <span class="absolute left-4 top-2.5 text-slate-400 text-sm font-semibold">$</span>
+                                    <input type="number" step="0.01" id="form-price" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-4 py-2.5 text-sm font-semibold text-slate-900 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- FOOTER ACTIONS HUB -->
+                    <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                        <button type="button" onclick="switchTab('bookings')" class="px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-all cursor-pointer">Cancel</button>
+                        <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="check" class="w-4 h-4"></i> <span id="submit-btn-text">Commit Reservation Record</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/reception';
+        const AUTH_USER = 'frontdesk_user';
+        const AUTH_PASS = 'reception';
+
+        let cachedRoomsInventory = [];
+        let cachedRoomTiers = [];
+        let cachedGuests = [];
+        let targetedMode = 'book'; 
+        let electedRoomId = null; 
+
+        const getAuthHeaders = () => {
+            const token = btoa(`${AUTH_USER}:${AUTH_PASS}`);
+            return { 'Authorization': `Basic ${token}`, 'Content-Type': 'application/json' };
+        };
+
+        function setBaseDateConstraints() {
+            const today = new Date().toLocaleDateString('en-CA'); 
+            document.getElementById('form-checkin').min = today;
+            document.getElementById('form-checkout').min = today;
+        }
+
+        function lookupGuestNameStr(guestId) {
+            const match = cachedGuests.find(g => parseInt(g.guestid) === parseInt(guestId));
+            return match ? `${match.f_name} ${match.last_name || ''}`.stripOrTrim() : `Unknown ID Block`;
+        }
+
+        String.prototype.stripOrTrim = function() {
+            return this.replace(/\s+/g, ' ').trim();
+        };
+
+        async function syncCoreOperationalData() {
+            try {
+                const guestRes = await fetch(`${API_BASE}/guests`, { headers: getAuthHeaders() });
+                if (guestRes.ok) cachedGuests = await guestRes.json();
+                
+                await refreshBookings();
+            } catch (e) {
+                console.error("System master dictionary refresh failed:", e);
+            }
+        }
+
+        function toggleOpsForm(mode) {
+            targetedMode = mode;
+            
+            const guestRegFields = document.getElementById('wrapper-guest-registration-fields');
+            const reservationFields = document.getElementById('wrapper-transactional-reservation-fields');
+            const bookingOnlyFields = document.getElementById('wrapper-booking-only-fields');
+            
+            const btnBook = document.getElementById('toggle-ops-book');
+            const btnWait = document.getElementById('toggle-ops-waitlist');
+            const btnGuest = document.getElementById('toggle-ops-guest');
+            
+            const title = document.getElementById('ops-title');
+            const desc = document.getElementById('ops-desc');
+            const submitTxt = document.getElementById('submit-btn-text');
+
+            setFieldsRequiredState('#wrapper-guest-registration-fields input', false);
+            setFieldsRequiredState('#wrapper-transactional-reservation-fields select, #wrapper-transactional-reservation-fields input', false);
+            document.getElementById('form-guest-fname').required = false;
+
+            btnBook.className = btnWait.className = btnGuest.className = "px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900 cursor-pointer";
+
+            if (mode === 'book') {
+                guestRegFields.classList.add('hidden');
+                reservationFields.classList.remove('hidden');
+                bookingOnlyFields.classList.remove('hidden');
+                
+                document.getElementById('form-price').required = true;
+                document.getElementById('form-room-type').required = true;
+                document.getElementById('form-checkin').required = true;
+                document.getElementById('form-checkout').required = true;
+
+                btnBook.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-xs bg-white text-indigo-700 cursor-pointer";
+                title.innerText = "Execute Reception Override Booking";
+                desc.innerText = "Saves manual bookings bypassing front-facing logic tiers.";
+                submitTxt.innerText = "Commit Reservation Record";
+                recalculateTimelineBounds();
+            } 
+            else if (mode === 'waitlist') {
+                guestRegFields.classList.add('hidden');
+                reservationFields.classList.remove('hidden');
+                bookingOnlyFields.classList.add('hidden');
+
+                document.getElementById('form-room-type').required = true;
+                document.getElementById('form-checkin').required = true;
+                document.getElementById('form-checkout').required = true;
+
+                btnWait.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-xs bg-white text-indigo-700 cursor-pointer";
+                title.innerText = "Queue Customer on Waitlist";
+                desc.innerText = "Pushes client requirements directly into the room displacement backlog queue.";
+                submitTxt.innerText = "Append to System Waitlist";
+            } 
+            else if (mode === 'guest') {
+                guestRegFields.classList.remove('hidden');
+                reservationFields.classList.add('hidden');
+                
+                document.getElementById('form-guest-fname').required = true;
+
+                btnGuest.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-xs bg-white text-indigo-700 cursor-pointer";
+                title.innerText = "Register New Customer Account";
+                desc.innerText = "Inserts profile card records into database catalog mappings directly.";
+                submitTxt.innerText = "Save Guest File Profile";
+            }
+        }
+
+        function setFieldsRequiredState(selector, isRequired) {
+            document.querySelectorAll(selector).forEach(el => {
+                if (el.id !== 'form-guest-lname' && el.id !== 'form-guest-contact' && el.id !== 'form-guest-email' && el.id !== 'guest-search-input') {
+                    el.required = isRequired;
+                }
+            });
+        }
+
+        function filterGuestDropdownLookup() {
+            const input = document.getElementById('guest-search-input');
+            const searchVal = input.value.toLowerCase().trim();
+            const resultsBox = document.getElementById('guest-search-results-box');
+            
+            if (!searchVal) {
+                resultsBox.classList.add('hidden');
+                return;
+            }
+
+            const tracks = cachedGuests.filter(g => 
+                g.f_name.toLowerCase().includes(searchVal) || 
+                (g.last_name && g.last_name.toLowerCase().includes(searchVal)) ||
+                g.guestid.toString().includes(searchVal)
+            );
+
+            resultsBox.innerHTML = '';
+            if (tracks.length === 0) {
+                resultsBox.innerHTML = `<div class="p-3 text-xs text-slate-400 italic font-medium">No matching profiles recorded.</div>`;
+            } else {
+                tracks.forEach(g => {
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className = "w-full text-left px-4 py-2 text-xs font-semibold hover:bg-slate-50 text-slate-700 flex justify-between items-center cursor-pointer";
+                    row.innerHTML = `
+                        <span>${g.f_name} ${g.last_name || ''}</span>
+                        <span class="font-mono text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100/60 px-1.5 py-0.5 rounded">ID: ${g.guestid}</span>
+                    `;
+                    row.onclick = () => {
+                        document.getElementById('guest-search-input').value = `${g.f_name} ${g.last_name || ''}`;
+                        document.getElementById('form-guest-id').value = g.guestid;
+                        resultsBox.classList.add('hidden');
+                    };
+                    resultsBox.appendChild(row);
+                });
+            }
+            resultsBox.classList.remove('hidden');
+        }
+
+        async function recalculateTimelineBounds() {
+            const checkin = document.getElementById('form-checkin').value;
+            const checkoutInput = document.getElementById('form-checkout');
+            let checkout = checkoutInput.value;
+
+            if (checkin) {
+                const dayOffset = new Date(checkin);
+                dayOffset.setDate(dayOffset.getDate() + 1);
+                checkoutInput.min = dayOffset.toISOString().split('T')[0];
+                
+                if (checkout && checkout <= checkin) {
+                    checkoutInput.value = '';
+                    checkout = '';
+                }
+            }
+
+            const alertBox = document.getElementById('duration-alert');
+            const gridContainer = document.getElementById('available-rooms-container');
+            
+            if (targetedMode !== 'book') return;
+
+            if (!checkin || !checkout) {
+                alertBox.classList.remove('hidden');
+                gridContainer.innerHTML = '';
+                document.getElementById('form-price').value = '';
+                return;
+            }
+
+            alertBox.classList.add('hidden');
+            
+            try {
+                // FIXED: Appended selected temporal parameters directly to the engine URL endpoint
+                const url = `${API_BASE}/available-rooms?check_in=${encodeURIComponent(checkin)}&check_out=${encodeURIComponent(checkout)}`;
+                const roomsResponse = await fetch(url, { headers: getAuthHeaders() });
+                if (roomsResponse.ok) {
+                    cachedRoomsInventory = await roomsResponse.json();
+                }
+            } catch (e) {
+                console.error("Hot-reloading inventory stream exception caught:", e);
+            }
+
+            renderFilteredAvailableRooms();
+            computeDynamicTariffValue(checkin, checkout);
+        }
+
+        function computeDynamicTariffValue(inDate, outDate) {
+            const selectedType = document.getElementById('form-room-type').value;
+            const priceInput = document.getElementById('form-price');
+            
+            if(!selectedType) return;
+
+            const targetTier = cachedRoomTiers.find(t => t.roomtype === selectedType);
+            if(!targetTier) return;
+
+            const durationNights = Math.ceil((new Date(outDate) - new Date(inDate)) / (1000 * 60 * 60 * 24));
+            if(durationNights > 0) {
+                priceInput.value = (durationNights * parseFloat(targetTier.base_room_price)).toFixed(2);
+            } else {
+                priceInput.value = '';
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('border-indigo-600', 'text-indigo-600', 'font-semibold');
+                b.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+            });
+
+            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+            const targetBtn = document.getElementById(`btn-tab-${tabId}`);
+            targetBtn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+            targetBtn.classList.add('border-indigo-600', 'text-indigo-600', 'font-semibold');
+
+            if(tabId === 'bookings') syncCoreOperationalData();
+            if(tabId === 'waitlist') { refreshGuests().then(refreshWaitlist); }
+            if(tabId === 'guests') refreshGuests();
+            if(tabId === 'roomtypes') refreshRoomTypes();
+            if(tabId === 'desk-ops') { refreshGuests().then(loadOperationsDropdownConfigurations); }
+        }
+
+        function showToast(title, desc, isError = false) {
+            const box = document.getElementById('toast-box');
+            const tTitle = document.getElementById('toast-title');
+            const tDesc = document.getElementById('toast-desc');
+            const icon = document.getElementById('toast-icon');
+
+            box.className = isError 
+                ? "mb-6 p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 flex items-start gap-3 shadow-xs"
+                : "mb-6 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-start gap-3 shadow-xs";
+
+            tTitle.innerText = title;
+            tDesc.innerText = desc;
+            icon.innerHTML = isError ? '<i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i>' : '<i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>';
+            
+            box.classList.remove('hidden');
+            lucide.createIcons();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function closeToast() { document.getElementById('toast-box').classList.add('hidden'); }
+
+        async function refreshBookings() {
+            try {
+                const response = await fetch(`${API_BASE}/bookings`, { headers: getAuthHeaders() });
+                if (!response.ok) throw new Error(await response.text());
+                const bookings = await response.json();
+                
+                const tbody = document.getElementById('bookings-table-body');
+                tbody.innerHTML = bookings.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-400 font-semibold">No reservation data blocks logged in operational registers.</td></tr>` : '';
+
+                const todayStr = new Date().toLocaleDateString('en-CA');
+
+                bookings.forEach(b => {
+                    let badgeColor = "bg-amber-50 text-amber-700 border-amber-200";
+                    if (b.status === "Checked In") badgeColor = "bg-emerald-50 text-emerald-700 border-emerald-200";
+                    if (b.status === "Checked Out") badgeColor = "bg-slate-100 text-slate-600 border-slate-200";
+                    if (b.status.startsWith("Cancelled")) badgeColor = "bg-rose-50 text-rose-700 border-rose-200";
+
+                    const canCheckIn = (b.status === 'Confirmed' && todayStr === b.check_in);
+                    const canCheckOut = (b.status === 'Checked In');
+                    const resolvedName = lookupGuestNameStr(b.guestid);
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="p-4 font-mono font-bold text-slate-900 text-xs">#${b.bookingid}</td>
+                        <td class="p-4 text-slate-700">
+                            <div class="font-bold text-slate-900">${resolvedName}</div>
+                            <div class="text-[11px] text-slate-400 font-semibold font-mono">Profile Code: ${b.guestid}</div>
+                        </td>
+                        <td class="p-4 font-medium"><span class="px-2 py-1 bg-slate-100 rounded-md border border-slate-200 text-xs font-mono text-slate-700">Room ${b.roomid}</span></td>
+                        <td class="p-4 text-xs text-slate-600 space-y-0.5">
+                            <div class="flex items-center gap-1"><span class="text-[10px] uppercase font-bold text-slate-400 w-8">In:</span><strong>${b.check_in}</strong></div>
+                            <div class="flex items-center gap-1"><span class="text-[10px] uppercase font-bold text-slate-400 w-8">Out:</span><strong>${b.check_out}</strong></div>
+                        </td>
+                        <td class="p-4 font-bold text-slate-900">$${parseFloat(b.total_price).toFixed(2)}</td>
+                        <td class="p-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeColor}">${b.status}</span></td>
+                        <td class="p-4 text-right flex justify-end gap-1.5">
+                            ${canCheckIn ? `<button onclick="actionCheckIn(${b.bookingid})" class="px-2.5 py-1 text-xs font-bold bg-emerald-600 text-white rounded-md hover:bg-emerald-700 transition shadow-xs cursor-pointer">Check In</button>` : ''}
+                            ${canCheckOut ? `<button onclick="actionCheckOut(${b.bookingid})" class="px-2.5 py-1 text-xs font-bold bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition shadow-xs cursor-pointer">Check Out</button>` : ''}
+                            ${(b.status !== 'Cancelled' && b.status !== 'Checked Out' && !b.status.startsWith('Cancelled')) ? `<button onclick="actionCancel(${b.bookingid})" class="p-1 text-rose-600 hover:bg-rose-50 rounded-md border border-transparent hover:border-rose-200 transition cursor-pointer" title="Cancel Block"><i data-lucide="calendar-x" class="w-4 h-4"></i></button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                lucide.createIcons();
+            } catch (err) { parseEngineNetworkException(err, "Sync Pipeline Stopped"); }
+        }
+
+        async function actionCheckIn(id) {
+            if(!confirm("Authorize guest arrival key handover? This changes live occupancy indices.")) return;
+            try {
+                const response = await fetch(`${API_BASE}/bookings/${id}/check-in`, { method: 'PUT', headers: getAuthHeaders() });
+                if(!response.ok) throw response;
+                showToast("Lifecycle Shifted: Checked In", `Reservation allocation #${id} is now flagged as live occupancy.`);
+                refreshBookings();
+            } catch (err) { await parseEngineNetworkException(err, "Check-In Refused By Rule Constraint"); }
+        }
+
+        async function actionCheckOut(id) {
+            if(!confirm("Authorize departure billing closeout? Structural release routines will run automatically.")) return;
+            try {
+                const response = await fetch(`${API_BASE}/bookings/${id}/check-out`, { method: 'PUT', headers: getAuthHeaders() });
+                if(!response.ok) throw response;
+                showToast("Lifecycle Shifted: Checked Out", `Departure logistics complete for ledger record #${id}. Room reclaimed.`);
+                refreshBookings();
+            } catch (err) { await parseEngineNetworkException(err, "Check-Out Refused By Rule Constraint"); }
+        }
+
+        async function actionCancel(id) {
+            if(!confirm("Permanently drop reservation calendar block? This step cannot be rolled back.")) return;
+            try {
+                const response = await fetch(`${API_BASE}/bookings/${id}/cancel`, { method: 'PUT', headers: getAuthHeaders() });
+                if(!response.ok) throw response;
+                showToast("Lifecycle Shifted: Cancelled", `Reservation #${id} terminated. Waitlist scanner triggered automatically.`);
+                refreshBookings();
+            } catch (err) { await parseEngineNetworkException(err, "Cancellation Refused"); }
+        }
+
+        async function refreshWaitlist() {
+            try {
+                const response = await fetch(`${API_BASE}/waitlist`, { headers: getAuthHeaders() });
+                if (!response.ok) throw response;
+                const waitlist = await response.json();
+
+                const tbody = document.getElementById('waitlist-table-body');
+                tbody.innerHTML = waitlist.length === 0 ? `<tr><td colspan="6" class="p-8 text-center text-slate-400 font-semibold">No active displacement backlogs currently tracked.</td></tr>` : '';
+
+                waitlist.forEach(w => {
+                    const statusColor = w.status === 'Pending' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-600 border-slate-200';
+                    const resolvedName = lookupGuestNameStr(w.guestid);
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="p-4 font-mono font-bold text-slate-900 text-xs">#${w.waitlist_id}</td>
+                        <td class="p-4 text-slate-700 font-medium">
+                            <div class="font-bold text-slate-800">${resolvedName}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">ID: ${w.guestid}</div>
+                        </td>
+                        <td class="p-4"><span class="font-bold text-xs bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-mono">${w.roomtype}</span></td>
+                        <td class="p-4 text-xs text-slate-600 font-medium"><div>${w.desired_checkin} &rarr; ${w.desired_checkout}</div></td>
+                        <td class="p-4 font-mono text-slate-500 text-xs">${new Date(w.requested_at).toLocaleString()}</td>
+                        <td class="p-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${statusColor}">${w.status}</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) { await parseEngineNetworkException(err, "Waitlist Sync Interrupted"); }
+        }
+
+        async function refreshGuests() {
+            try {
+                const response = await fetch(`${API_BASE}/guests`, { headers: getAuthHeaders() });
+                if (!response.ok) throw response;
+                cachedGuests = await response.json();
+
+                const tbody = document.getElementById('guests-table-body');
+                tbody.innerHTML = cachedGuests.length === 0 ? `<tr><td colspan="6" class="p-8 text-center text-slate-400 font-semibold">No customer profile rows logged inside database architecture yet.</td></tr>` : '';
+
+                cachedGuests.forEach(g => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50/50 transition-colors";
+                    tr.innerHTML = `
+                        <td class="p-4 font-mono font-bold text-indigo-600 text-xs">#${g.guestid}</td>
+                        <td class="p-4 font-bold text-slate-900">${g.f_name}</td>
+                        <td class="p-4 font-medium text-slate-700">${g.last_name || '<span class="text-slate-300 italic">None</span>'}</td>
+                        <td class="p-4 text-xs font-mono text-slate-600">${g.contact || '<span class="text-slate-300 italic">Empty</span>'}</td>
+                        <td class="p-4 text-xs text-slate-600 font-medium">${g.email || '<span class="text-slate-300 italic font-normal">Unspecified</span>'}</td>
+                        <td class="p-4 text-xs text-slate-400 font-mono">${g.regestered_at || 'Today'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) { await parseEngineNetworkException(err, "Guest Index Synch Failed"); }
+        }
+
+        async function refreshRoomTypes() {
+            try {
+                const response = await fetch(`${API_BASE}/room-types`, { headers: getAuthHeaders() });
+                if (!response.ok) throw response;
+                cachedRoomTiers = await response.json();
+
+                const grid = document.getElementById('roomtypes-grid');
+                grid.innerHTML = '';
+
+                cachedRoomTiers.forEach(t => {
+                    const makeBulletFeature = (label, isTrue) => `
+                        <li class="flex justify-between items-center py-2 border-b border-slate-100 last:border-none">
+                            <span class="text-slate-600 font-medium text-xs flex items-center gap-2">
+                                <span class="w-1 h-1 rounded-full bg-slate-400"></span> ${label}
+                            </span>
+                            <span class="flex items-center gap-1 text-xs font-bold ${isTrue ? 'text-emerald-600' : 'text-rose-500'}">
+                                <i data-lucide="${isTrue ? 'circle-check' : 'circle-x'}" class="w-4 h-4 shrink-0"></i>
+                                ${isTrue ? 'Yes' : 'No'}
+                            </span>
+                        </li>
+                    `;
+
+                    const card = document.createElement('div');
+                    card.className = "bg-white border border-slate-200 rounded-2xl p-5 shadow-xs relative flex flex-col justify-between hover:border-slate-300 transition-all";
+                    card.innerHTML = `
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 bg-slate-50 border border-slate-100 rounded-xl">
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Category</span>
+                                    <span class="font-mono text-2xl font-black text-indigo-600 tracking-tight">Type ${t.roomtype}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Beds layout</span>
+                                    <span class="text-xs font-semibold text-slate-700 bg-white border border-slate-200/80 px-2.5 py-0.5 rounded-lg shadow-3xs">${t.beds || 'Unspecified'}</span>
+                                </div>
+                            </div>
+                            <ul class="space-y-0.5 px-1">
+                                ${makeBulletFeature('Private Bathroom Asset', t.bathroom)}
+                                ${makeBulletFeature('Integrated Kitchenette', t.kitchen)}
+                                ${makeBulletFeature('Climate Control Matrix', t.ac_heater)}
+                                ${makeBulletFeature('Smart Television Pack', t.tv)}
+                            </ul>
+                        </div>
+                        <div class="pt-3.5 mt-4 border-t border-slate-100 flex justify-between items-center">
+                            <span class="text-[10px] text-slate-400 font-bold tracking-wider uppercase">Base Price Tariff</span>
+                            <span class="text-base font-black text-slate-900">$${parseFloat(t.base_room_price).toFixed(2)}<span class="text-xs text-slate-400 font-normal">/night</span></span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                lucide.createIcons();
+            } catch (err) { await parseEngineNetworkException(err, "Inventory Mapping Sync Broken"); }
+        }
+
+        async function loadOperationsDropdownConfigurations() {
+            try {
+                const typeResponse = await fetch(`${API_BASE}/room-types`, { headers: getAuthHeaders() });
+                if (!typeResponse.ok) throw typeResponse;
+                cachedRoomTiers = await typeResponse.json();
+
+                const typeSelect = document.getElementById('form-room-type');
+                const savedSelectionValue = typeSelect.value;
+                typeSelect.innerHTML = '<option value="" disabled selected>Select structural code...</option>';
+                
+                cachedRoomTiers.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.roomtype;
+                    opt.innerText = `Category Tier ${t.roomtype} ($${parseFloat(t.base_room_price).toFixed(2)}/nt)`;
+                    typeSelect.appendChild(opt);
+                });
+                if(savedSelectionValue) typeSelect.value = savedSelectionValue;
+
+                // Rooms inventory configuration now dynamically handled by line tracking bounds calculation loop
+                recalculateTimelineBounds();
+            } catch (err) { await parseEngineNetworkException(err, "Operational Data Lookup Failed"); }
+        }
+
+        function handleRoomTypeSelectionChange() {
+            electedRoomId = null; 
+            recalculateTimelineBounds();
+        }
+
+        function renderFilteredAvailableRooms() {
+            const selectedType = document.getElementById('form-room-type').value;
+            const gridContainer = document.getElementById('available-rooms-container');
+            gridContainer.innerHTML = '';
+
+            if(!selectedType) return;
+
+            const operationalVacancies = cachedRoomsInventory.filter(r => r.roomtype === selectedType);
+
+            if(operationalVacancies.length === 0) {
+                gridContainer.innerHTML = `<div class="col-span-full text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 p-3 rounded-xl flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4"></i> Zero physical assets available in this tier. Use the waitlist module if needed.</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            operationalVacancies.forEach(room => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.onclick = () => selectPhysicalRoomUnitId(room.roomid, button);
+                button.className = electedRoomId === room.roomid
+                    ? "p-2.5 rounded-xl border-2 font-mono text-xs font-bold text-center bg-indigo-600 text-white border-indigo-700 shadow-xs cursor-pointer"
+                    : "p-2.5 rounded-xl border border-slate-200 font-mono text-xs font-semibold text-center text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer shadow-3xs";
+                button.innerText = `Rm ${room.roomid}`;
+                gridContainer.appendChild(button);
+            });
+        }
+
+        function selectPhysicalRoomUnitId(id, elementNode) {
+            electedRoomId = id;
+            document.querySelectorAll('#available-rooms-container button').forEach(btn => {
+                btn.className = "p-2.5 rounded-xl border border-slate-200 font-mono text-xs font-semibold text-center text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer shadow-3xs";
+            });
+            elementNode.className = "p-2.5 rounded-xl border-2 font-mono text-xs font-bold text-center bg-indigo-600 text-white border-indigo-700 shadow-xs cursor-pointer";
+        }
+
+        async function handleOpsFormSubmit(e) {
+            e.preventDefault();
+            
+            if (targetedMode === 'guest') {
+                const payload = {
+                    f_name: document.getElementById('form-guest-fname').value.trim(),
+                    last_name: document.getElementById('form-guest-lname').value.trim() || null,
+                    contact: document.getElementById('form-guest-contact').value.trim() || null,
+                    email: document.getElementById('form-guest-email').value.trim() || null
+                };
+
+                try {
+                    const response = await fetch(`${API_BASE}/guests`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw response;
+                    showToast("Guest Profile Saved", "Customer operational tracking parameters written safely to storage.");
+                    resetOperationsConsole();
+                    switchTab('guests');
+                } catch (err) { await parseEngineNetworkException(err, "Guest Profile Creation Refused"); }
+                return;
+            }
+
+            const guestIdVal = document.getElementById('form-guest-id').value;
+            if (!guestIdVal) {
+                showToast("Identity Verification Fault", "You must type and select an existing registered profile matching criteria.", true);
+                return;
+            }
+
+            const checkinVal = document.getElementById('form-checkin').value;
+            const checkoutVal = document.getElementById('form-checkout').value;
+
+            if (checkoutVal <= checkinVal) {
+                showToast("Temporal Scheduling Refused", "Departure timestamps must extend outward past arrival metrics.", true);
+                return;
+            }
+
+            if (targetedMode === 'book') {
+                if(!electedRoomId) {
+                    showToast("Asset Assignment Required", "You must explicitly highlight an available room block number above before writing to the database ledger.", true);
+                    return;
+                }
+
+                const payload = {
+                    guest_id: parseInt(guestIdVal),
+                    room_id: parseInt(electedRoomId),
+                    check_in: checkinVal,
+                    check_out: checkoutVal,
+                    total_price: parseFloat(document.getElementById('form-price').value)
+                };
+
+                try {
+                    const response = await fetch(`${API_BASE}/book`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw response;
+                    showToast("Override Record Written", "Manual booking entry processed and securely logged to core storage architecture.");
+                    resetOperationsConsole();
+                    switchTab('bookings');
+                } catch (err) { await parseEngineNetworkException(err, "Override Booking Write Refused"); }
+                
+            } 
+            else if (targetedMode === 'waitlist') {
+                const payload = {
+                    guest_id: parseInt(guestIdVal),
+                    room_type: document.getElementById('form-room-type').value,
+                    desired_check_in: checkinVal,
+                    desired_check_out: checkoutVal
+                };
+
+                try {
+                    const response = await fetch(`${API_BASE}/waitlist`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw response;
+                    showToast("Waitlist Log Entry Saved", "Guest added to backlog timeline framework index parameters.");
+                    resetOperationsConsole();
+                    switchTab('waitlist');
+                } catch (err) { await parseEngineNetworkException(err, "Waitlist Append Refused"); }
+            }
+        }
+
+        function resetOperationsConsole() {
+            document.getElementById('desk-ops-form').reset();
+            document.getElementById('form-guest-id').value = '';
+            document.getElementById('guest-search-results-box').classList.add('hidden');
+            electedRoomId = null;
+            document.getElementById('available-rooms-container').innerHTML = '';
+            document.getElementById('duration-alert').classList.remove('hidden');
+            setBaseDateConstraints();
+        }
+
+        async function parseEngineNetworkException(errorObj, fallbackHeader) {
+            let errorText = "A connectivity or database layer exception occurred.";
+            try {
+                if (errorObj instanceof Response) {
+                    const parsedJson = await errorObj.json();
+                    errorText = parsedJson.detail || errorText;
+                } else if (errorObj.message) {
+                    errorText = errorObj.message;
+                }
+            } catch (e) {
+                errorText = "Could not parse runtime error return packet values.";
+            }
+            showToast(fallbackHeader, errorText, true);
+        }
+
+        document.addEventListener('click', (e) => {
+            const resultsBox = document.getElementById('guest-search-results-box');
+            const searchInput = document.getElementById('guest-search-input');
+            if (e.target !== searchInput && e.target !== resultsBox) {
+                resultsBox.classList.add('hidden');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setBaseDateConstraints();
+            syncCoreOperationalData();
+        });
+    </script>
+</body>
+</html>

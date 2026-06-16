@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Horizon Hotel - Executive Manager Core</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+    <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col xl:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-slate-950 p-2 rounded-xl">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white">Grand Horizon Admin Engine</h1>
+                    <p class="text-xs text-amber-400 font-semibold tracking-wide uppercase">Corporate Management & Analytics</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 bg-slate-800 p-2 rounded-xl border border-slate-700">
+                <div class="flex items-center gap-1.5 px-2 text-xs font-mono text-slate-400 border-r border-slate-700 mr-1">
+                    <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400"></i> DB Auth:
+                </div>
+                <input type="text" id="db-user" placeholder="PG Username" value="manager_admin" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-500">
+                <input type="password" id="db-pass" placeholder="PG Password" value="secure_pass" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-500">
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-2 bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+                <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn px-4 py-2 text-xs font-bold uppercase rounded-lg transition-all tracking-wider flex items-center gap-2 text-white bg-slate-700 shadow-sm">
+                    <i data-lucide="line-chart" class="w-4 h-4"></i> Analytics & Close
+                </button>
+                <button onclick="switchTab('rooms')" id="tab-rooms" class="tab-btn px-4 py-2 text-xs font-bold uppercase rounded-lg transition-all tracking-wider flex items-center gap-2 text-slate-400 hover:text-white">
+                    <i data-lucide="bed" class="w-4 h-4"></i> Asset Inventory
+                </button>
+                <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-btn px-4 py-2 text-xs font-bold uppercase rounded-lg transition-all tracking-wider flex items-center gap-2 text-slate-400 hover:text-white">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i> Reservation Ledgers
+                </button>
+                <button onclick="switchTab('override')" id="tab-override" class="tab-btn px-4 py-2 text-xs font-bold uppercase rounded-lg transition-all tracking-wider flex items-center gap-2 text-slate-400 hover:text-white">
+                    <i data-lucide="key-round" class="w-4 h-4"></i> Executive Override
+                </button>
+                <button onclick="switchTab('audits')" id="tab-audits" class="tab-btn px-4 py-2 text-xs font-bold uppercase rounded-lg transition-all tracking-wider flex items-center gap-2 text-slate-400 hover:text-white">
+                    <i data-lucide="fingerprint" class="w-4 h-4"></i> System Audits
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        
+        <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-700 text-white px-5 py-4 rounded-xl shadow-2xl flex items-start gap-3 max-w-md transition-all duration-300">
+            <div id="toast-icon-box" class="p-1 rounded-lg">
+                <i id="toast-icon" data-lucide="info" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h4 id="toast-title" class="font-bold text-sm text-white"></h4>
+                <p id="toast-desc" class="text-xs text-slate-400 mt-0.5 whitespace-pre-wrap"></p>
+            </div>
+        </div>
+
+        <section id="content-analytics" class="tab-content space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-4 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="banknote" class="w-6 h-6"></i></div>
+                    <div><p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Revenue Operations</p><h3 class="text-2xl font-black text-slate-900 mt-0.5">Live Core</h3></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-4 bg-indigo-50 text-indigo-600 rounded-xl"><i data-lucide="shield" class="w-6 h-6"></i></div>
+                    <div><p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Engine Security</p><h3 class="text-2xl font-black text-slate-900 mt-0.5">DB-RBAC</h3></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="p-4 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="moon" class="w-6 h-6"></i></div>
+                    <div><p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Night Audit Protocol</p><h3 class="text-2xl font-black text-slate-900 mt-0.5">Operational</h3></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+                    <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100">
+                        <i data-lucide="calendar-days" class="text-amber-500 w-5 h-5"></i>
+                        <h3 class="font-bold text-slate-900">Execute Night Audit Close</h3>
+                    </div>
+                    <form id="audit-form" onsubmit="triggerNightAudit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Target Operational Date</label>
+                            <input type="date" id="audit-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 font-medium">
+                        </div>
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm py-3 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Commit Financial Close
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="line-chart" class="text-indigo-500 w-5 h-5"></i> Daily Revenue Ledger</h3>
+                        <button onclick="loadFinancialAnalytics()" class="text-xs text-indigo-600 hover:underline font-bold">Refresh Logs</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] tracking-wider font-bold border-b border-slate-100">
+                                    <th class="py-3 px-4">Close Date</th>
+                                    <th class="py-3 px-4">Total Revenue Written</th>
+                                    <th class="py-3 px-4">Rooms Occupied Counter</th>
+                                </tr>
+                            </thead>
+                            <tbody id="revenue-rows" class="text-sm divide-y divide-slate-100 font-mono"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="content-rooms" class="tab-content space-y-8 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                    <div>
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3 mb-4"><i data-lucide="plus-circle" class="text-indigo-500 w-5 h-5"></i> Add Room Category</h3>
+                        <form onsubmit="createRoomCategory(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Structural Code (Single Character)</label>
+                                <input type="text" id="cat-code" maxlength="1" placeholder="X" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Beds Configuration Description</label>
+                                <input type="text" id="cat-beds" placeholder="2 King, 1 Twin" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Base Nightly Rate ($)</label>
+                                <input type="number" step="0.01" id="cat-price" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" id="cat-bath" class="rounded text-indigo-600"> Bathroom</label>
+                                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" id="cat-kitchen" class="rounded text-indigo-600"> Kitchen</label>
+                                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" id="cat-ac" class="rounded text-indigo-600"> AC/Heater</label>
+                                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" id="cat-tv" class="rounded text-indigo-600"> Smart TV</label>
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-3 rounded-xl uppercase tracking-wider transition-all">Provision Category</button>
+                        </form>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-6">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3 mb-4"><i data-lucide="plus" class="text-emerald-500 w-5 h-5"></i> Deploy Physical Room</h3>
+                        <form onsubmit="deployPhysicalRoom(event)" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Room ID</label>
+                                    <input type="number" id="room-id" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Type Code</label>
+                                    <input type="text" id="room-type" maxlength="1" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm uppercase">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Override Price ($)</label>
+                                    <input type="number" step="0.01" id="room-price" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Initial Status</label>
+                                    <select id="room-status" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold">
+                                        <option value="A">Available (A)</option>
+                                        <option value="O">Occupied (O)</option>
+                                        <option value="D">Dirty (D)</option>
+                                        <option value="I">Inactive (I)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl uppercase tracking-wider transition-all">Deploy Asset</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                    <div>
+                        <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="grid" class="text-indigo-500 w-5 h-5"></i> Active Room Assets Registry</h3>
+                            <button onclick="loadDetailedRooms()" class="text-xs text-indigo-600 hover:underline font-bold">Refresh Rooms</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] tracking-wider font-bold border-b border-slate-100">
+                                        <th class="py-3 px-3">Room ID</th>
+                                        <th class="py-3 px-3">Category</th>
+                                        <th class="py-3 px-3">Price Point</th>
+                                        <th class="py-3 px-3">Status</th>
+                                        <th class="py-3 px-3 text-right">Administrative Modifications</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="room-rows" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-6">
+                        <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="dollar-sign" class="text-emerald-500 w-5 h-5"></i> Room Price Modification Registry</h3>
+                            <button onclick="loadPriceHistoryLog()" class="text-xs text-emerald-600 hover:underline font-bold">Refresh Price History</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] tracking-wider font-bold border-b border-slate-100">
+                                        <th class="py-3 px-4">Log ID</th>
+                                        <th class="py-3 px-4">Room Target</th>
+                                        <th class="py-3 px-4">Old Price</th>
+                                        <th class="py-3 px-4">New Price</th>
+                                        <th class="py-3 px-4">Shift</th>
+                                        <th class="py-3 px-4">Timestamp</th>
+                                        <th class="py-3 px-4">Authorized User Account</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="price-history-rows" class="divide-y divide-slate-100 font-mono"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="content-ledger" class="tab-content space-y-8 hidden">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="book-open" class="text-indigo-500 w-5 h-5"></i> Enterprise Hotel Booking Ledger</h3>
+                    <button onclick="loadLedgerBookings()" class="text-xs text-indigo-600 hover:underline font-bold">Refresh Bookings</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] tracking-wider font-bold border-b border-slate-100">
+                                <th class="py-3 px-3">Booking ID</th>
+                                <th class="py-3 px-3">Guest ID</th>
+                                <th class="py-3 px-3">Room</th>
+                                <th class="py-3 px-3">Check In</th>
+                                <th class="py-3 px-3">Check Out</th>
+                                <th class="py-3 px-3">Total Value</th>
+                                <th class="py-3 px-3">Lifecycle State</th>
+                                <th class="py-3 px-3 text-right">Lifecycle Overrides</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledger-booking-rows" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="hourglass" class="text-amber-500 w-5 h-5"></i> Active System Waitlist Backlog</h3>
+                    <button onclick="loadLedgerWaitlist()" class="text-xs text-indigo-600 hover:underline font-bold">Refresh Waitlist</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] tracking-wider font-bold border-b border-slate-100">
+                                <th class="py-3 px-4">Waitlist ID</th>
+                                <th class="py-3 px-4">Guest ID</th>
+                                <th class="py-3 px-4">Desired Type</th>
+                                <th class="py-3 px-4">Desired Arrival</th>
+                                <th class="py-3 px-4">Desired Departure</th>
+                                <th class="py-3 px-4">State</th>
+                                <th class="py-3 px-4">Logged At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledger-waitlist-rows" class="divide-y divide-slate-100 font-mono"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXECUTIVE OVERRIDE MANAGEMENT PANEL -->
+        <section id="content-override" class="tab-content space-y-8 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- UNIFIED ACTION CONSOLE BLOCK (Replaces old clunky panel layout columns) -->
+                <div class="lg:col-span-1 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden h-fit">
+                    <div class="p-6 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 id="ops-title" class="text-md font-bold text-slate-900 tracking-tight">Execute Reception Override Booking</h3>
+                            <p id="ops-desc" class="text-[11px] text-slate-500 mt-0.5">Saves manual bookings bypassing front-facing logic tiers.</p>
+                        </div>
+                        <div class="bg-slate-200/80 p-1 rounded-xl flex gap-1 border border-slate-300/40 shrink-0 shadow-inner">
+                            <button type="button" onclick="toggleOpsForm('book')" id="toggle-ops-book" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition shadow-xs bg-white text-indigo-700 cursor-pointer">
+                                Direct Book
+                            </button>
+                            <button type="button" onclick="toggleOpsForm('waitlist')" id="toggle-ops-waitlist" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                                Waitlist
+                            </button>
+                            <button type="button" onclick="toggleOpsForm('guest')" id="toggle-ops-guest" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                                New Guest
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="desk-ops-form" onsubmit="handleOpsFormSubmit(event)" class="p-6 space-y-4">
+                        <!-- WRAPPER: REGISTRATION FIELDS (GUEST PROFILE MODE) -->
+                        <div id="wrapper-guest-registration-fields" class="hidden space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">First Name *</label>
+                                    <input type="text" id="form-guest-fname" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Last Name</label>
+                                    <input type="text" id="form-guest-lname" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Contact Info String</label>
+                                    <input type="text" id="form-guest-contact" placeholder="Phone or physical address" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Email Address</label>
+                                    <input type="email" id="form-guest-email" placeholder="name@domain.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WRAPPER: RESERVATION SELECTOR FIELDS (BOOKING & WAITLIST MODES) -->
+                        <div id="wrapper-transactional-reservation-fields" class="space-y-4">
+                            <!-- SEARCHABLE FILTER DROP COMBOBOX FIELD -->
+                            <div class="relative">
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Search Registered Guest Profile *</label>
+                                <div class="relative flex items-center">
+                                    <span class="absolute left-3 text-slate-400"><i data-lucide="search" class="w-3.5 h-3.5"></i></span>
+                                    <input type="text" id="guest-search-input" oninput="filterGuestDropdownLookup()" placeholder="Type customer name to look up profile..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                                    <input type="hidden" id="form-guest-id">
+                                </div>
+                                <div id="guest-search-results-box" class="hidden absolute left-0 right-0 mt-1 max-h-48 bg-white border border-slate-200 shadow-lg rounded-xl overflow-y-auto z-50 divide-y divide-slate-100"></div>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Room Type Selection Code *</label>
+                                    <select id="form-room-type" onchange="handleRoomTypeSelectionChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                                        <option value="" disabled selected>Loading system types...</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Arrival In</label>
+                                        <input type="date" id="form-checkin" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" onchange="recalculateTimelineBounds()">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Departure Out</label>
+                                        <input type="date" id="form-checkout" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" onchange="recalculateTimelineBounds()">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="wrapper-booking-only-fields" class="space-y-4">
+                                <div class="p-3 bg-indigo-50/50 border border-indigo-100 rounded-xl space-y-2">
+                                    <label class="block text-[10px] font-bold text-indigo-900 uppercase tracking-wide">Available Base Units For Selected Duration</label>
+                                    <div id="duration-alert" class="text-[11px] text-slate-500 italic pb-0.5">Please select a validated profile, room tier and timeframe window bounding blocks.</div>
+                                    <div id="available-rooms-container" class="grid grid-cols-3 gap-1.5 max-h-32 overflow-y-auto"></div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Calculated Tariff Price ($)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-2 text-slate-400 text-xs font-semibold">$</span>
+                                        <input type="number" step="0.01" id="form-price" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-7 pr-3 py-2 text-xs font-mono font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FOOTER ACTIONS HUB -->
+                        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                            <button type="submit" class="w-full px-4 py-2.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i> <span id="submit-btn-text">Commit Reservation Record</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- RIGHT BLOCK: DATABASE CUSTOMER MATRIX TABLE -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center pb-4 border-b border-slate-100 gap-3">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="users" class="text-indigo-500 w-5 h-5"></i> Database Customer Ledger Matrix</h3>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="search-guest-id" placeholder="ID Lookup" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono w-24 focus:outline-none">
+                            <button onclick="lookupGuestById()" class="bg-slate-900 text-white text-[11px] px-2.5 py-1 rounded-lg font-bold">Search</button>
+                            <button onclick="loadGuestLedger()" class="text-xs text-indigo-600 hover:underline font-bold ml-1">Clear/Refresh</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] tracking-wider font-bold border-b border-slate-100">
+                                    <th class="py-2.5 px-3">Guest ID</th>
+                                    <th class="py-2.5 px-3">Full Legal Name</th>
+                                    <th class="py-2.5 px-3">Contact Anchor</th>
+                                    <th class="py-2.5 px-3">Email Anchor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guest-rows" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="content-audits" class="tab-content space-y-8 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-1">
+                    <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="key" class="text-amber-500 w-5 h-5"></i> App User Accounts Roles</h3>
+                        <button onclick="loadSystemUsers()" class="text-xs text-indigo-600 hover:underline font-bold">Refresh Users</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] tracking-wider font-bold border-b border-slate-100">
+                                    <th class="py-3 px-3">User</th>
+                                    <th class="py-3 px-3">Assigned Role</th>
+                                    <th class="py-3 px-3 font-mono">Guest ID</th>
+                                </tr>
+                            </thead>
+                            <tbody id="system-users-rows" class="divide-y divide-slate-100 font-mono"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
+                    <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="history" class="text-indigo-500 w-5 h-5"></i> Physical Room Asset Lifecycle Audit Trail</h3>
+                        <button onclick="loadRoomHistoryLog()" class="text-xs text-indigo-600 hover:underline font-bold">Refresh Room Logs</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] tracking-wider font-bold border-b border-slate-100">
+                                    <th class="py-3 px-3">Log ID</th>
+                                    <th class="py-3 px-3">Room Target</th>
+                                    <th class="py-3 px-3">Assigned Status</th>
+                                    <th class="py-3 px-3">Changed At</th>
+                                    <th class="py-3 px-3">Authorized Operator Account</th>
+                                </tr>
+                            </thead>
+                            <tbody id="room-history-rows" class="divide-y divide-slate-100 font-mono"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =====================================================================
+        // CONNECTIVITY CONFIGURATION MATRIX
+        // =====================================================================
+        const API_ORIGIN = "http://localhost:8000"; 
+        const API_BASE = `${API_ORIGIN}/api/manager`;
+
+        // Desk Operations Console Internal States
+        let cachedRoomsInventory = [];
+        let cachedRoomTiers = [];
+        let cachedGuests = [];
+        let targetedMode = 'book'; 
+        let electedRoomId = null; 
+
+        // Utilities & Header Configurations
+        function getAuthHeaders() {
+            const user = document.getElementById('db-user').value.trim();
+            const pass = document.getElementById('db-pass').value.trim();
+            return {
+                'Authorization': 'Basic ' + btoa(`${user}:${pass}`),
+                'Content-Type': 'application/json'
+            };
+        }
+
+        async function parseResponsePacket(res, errorContext) {
+            const data = await res.json();
+            if (!res.ok) {
+                const msg = data.detail || (data.content && data.content.detail) || data.error || "Unknown operational logic breach";
+                showToast(errorContext, typeof msg === 'object' ? JSON.stringify(msg) : msg, true);
+                throw new Error(msg);
+            }
+            return data;
+        }
+
+        function showToast(title, desc, error = false) {
+            const toast = document.getElementById('toast');
+            const tTitle = document.getElementById('toast-title');
+            const tDesc = document.getElementById('toast-desc');
+            const iconBox = document.getElementById('toast-icon-box');
+            const icon = document.getElementById('toast-icon');
+
+            tTitle.innerText = title;
+            tDesc.innerText = desc;
+
+            if (error) {
+                iconBox.className = "p-1 rounded-lg bg-rose-500/10 text-rose-500";
+                icon.setAttribute('data-lucide', 'alert-circle');
+            } else {
+                iconBox.className = "p-1 rounded-lg bg-emerald-500/10 text-emerald-500";
+                icon.setAttribute('data-lucide', 'check-circle');
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 6000);
+        }
+
+        function handleNetworkError(err, conceptualContext) {
+            console.error(err);
+            showToast(
+                `${conceptualContext} Stopped`, 
+                `Failed to reach FastAPI engine at: ${API_ORIGIN}\nVerify that uvicorn is active, database rules allow access, and CORS allows this request.`, 
+                true
+            );
+        }
+
+        // Tab Navigation Matrix Layout Switches
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 text-xs font-bold uppercase rounded-lg transition-all tracking-wider flex items-center gap-2 text-slate-400 hover:text-white";
+            });
+
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (['analytics', 'rooms', 'ledger', 'audits'].includes(tabId)) {
+                activeBtn.className = "tab-btn px-4 py-2 text-xs font-bold uppercase rounded-lg transition-all tracking-wider flex items-center gap-2 text-slate-950 bg-amber-500 shadow-sm";
+            } else {
+                activeBtn.className = "tab-btn px-4 py-2 text-xs font-bold uppercase rounded-lg transition-all tracking-wider flex items-center gap-2 text-white bg-slate-700 shadow-sm";
+            }
+
+            if (tabId === 'analytics') loadFinancialAnalytics();
+            if (tabId === 'rooms') { loadDetailedRooms(); loadPriceHistoryLog(); }
+            if (tabId === 'ledger') { loadLedgerBookings(); loadLedgerWaitlist(); }
+            if (tabId === 'override') { loadGuestLedger(); loadDeskOpsInitializationData(); }
+            if (tabId === 'audits') { loadSystemUsers(); loadRoomHistoryLog(); }
+        }
+
+        // SECTION 1 ACTIONS: FINANCIAL DATA LOGS & NIGHT AUDIT
+        async function triggerNightAudit(e) {
+            e.preventDefault();
+            const targetDate = document.getElementById('audit-date').value;
+            try {
+                const res = await fetch(`${API_BASE}/night-audit`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ target_date: targetDate })
+                });
+                await parseResponsePacket(res, "Night Audit Operation Rejected");
+                showToast("Night Audit Closed Successfully", `Ledger calculations for ${targetDate} safely committed.`);
+                loadFinancialAnalytics();
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Night Audit Close"); }
+        }
+
+        async function loadFinancialAnalytics() {
+            try {
+                const res = await fetch(`${API_BASE}/financial-analytics`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "Analytics Fetch Refused");
+                const tbody = document.getElementById('revenue-rows');
+                tbody.innerHTML = data.length ? data.map(r => `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 px-4 font-bold text-slate-900">${r.r_date || r.R_date}</td>
+                        <td class="py-3 px-4 text-emerald-600 font-bold">$${parseFloat(r.total_revenue || 0).toFixed(2)}</td>
+                        <td class="py-3 px-4 text-slate-600">${r.rooms_occupied || 0} Rooms</td>
+                    </tr>
+                `).join('') : `<tr><td colspan="3" class="py-4 text-center text-slate-400 font-sans">No financial logs processed inside core schemas.</td></tr>`;
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Revenue Log Sync"); }
+        }
+
+        // SECTION 2 ACTIONS: CATEGORIES, PHYSICAL ROOM DEPLOYMENT & MUTATIONS
+        async function createRoomCategory(e) {
+            e.preventDefault();
+            const payload = {
+                room_type: document.getElementById('cat-code').value.toUpperCase(),
+                beds: document.getElementById('cat-beds').value,
+                base_room_price: parseFloat(document.getElementById('cat-price').value),
+                bathroom: document.getElementById('cat-bath').checked,
+                kitchen: document.getElementById('cat-kitchen').checked,
+                ac_heater: document.getElementById('cat-ac').checked,
+                tv: document.getElementById('cat-tv').checked
+            };
+            try {
+                const res = await fetch(`${API_BASE}/room-types`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                await parseResponsePacket(res, "Category Prototyping Denied");
+                showToast("Operational Category Provisioned", `Category code safe insertion initialized.`);
+                e.target.reset();
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Category Prototyping"); }
+        }
+
+        async function deployPhysicalRoom(e) {
+            e.preventDefault();
+            const payload = {
+                room_id: parseInt(document.getElementById('room-id').value),
+                room_type: document.getElementById('room-type').value.toUpperCase(),
+                room_price: parseFloat(document.getElementById('room-price').value),
+                status: document.getElementById('room-status').value
+            };
+            try {
+                const res = await fetch(`${API_BASE}/rooms`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                await parseResponsePacket(res, "Asset Deployment Revoked");
+                showToast("Physical Room Asset Deployed", `Room ID ${payload.room_id} registered into active registry layers.`);
+                e.target.reset();
+                loadDetailedRooms();
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Asset Deployment"); }
+        }
+
+        async function loadDetailedRooms() {
+            try {
+                const res = await fetch(`${API_BASE}/rooms`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "Rooms Extraction Failed");
+                const tbody = document.getElementById('room-rows');
+                tbody.innerHTML = data.map(r => {
+                    let statusColor = "bg-slate-100 text-slate-700";
+                    if(r.status === 'A') statusColor = "bg-emerald-100 text-emerald-800 font-bold";
+                    if(r.status === 'O') statusColor = "bg-indigo-100 text-indigo-800 font-bold";
+                    if(r.status === 'D') statusColor = "bg-amber-100 text-amber-800 font-bold";
+                    if(r.status === 'I') statusColor = "bg-rose-100 text-rose-800 font-bold";
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition-colors font-mono">
+                            <td class="py-2 px-3 font-bold text-slate-900">#RM-${r.roomid}</td>
+                            <td class="py-2 px-3 font-bold text-indigo-600 font-sans">${r.roomtype}</td>
+                            <td class="py-2 px-3 font-bold text-slate-700">$${parseFloat(r.roomprice).toFixed(2)}</td>
+                            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] tracking-wide uppercase ${statusColor}">${r.status}</span></td>
+                            <td class="py-2 px-3 text-right font-sans">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button onclick="inlineModifyRoomPrice(${r.roomid})" class="bg-indigo-50 text-indigo-600 border border-indigo-100 px-2 py-1 rounded text-[11px] font-semibold hover:bg-indigo-100">Set Price</button>
+                                    <button onclick="inlineModifyRoomStatus(${r.roomid}, 'A')" class="bg-emerald-50 text-emerald-600 border border-emerald-100 px-2 py-1 rounded text-[11px] font-semibold hover:bg-emerald-100">Make Vacant</button>
+                                    <button onclick="deactivatePhysicalRoom(${r.roomid})" class="bg-rose-50 text-rose-600 border border-rose-100 px-2 py-1 rounded text-[11px] font-semibold hover:bg-rose-100 flex items-center gap-1">
+                                        <i data-lucide="power" class="w-3 h-3"></i> Out-of-Order
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+                lucide.createIcons();
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Asset Tracking Engine"); }
+        }
+
+        async function inlineModifyRoomPrice(roomId) {
+            const targetPrice = prompt(`Enter new price allocation matrix point for Room ${roomId}:`);
+            if (targetPrice === null || targetPrice.trim() === "") return;
+            try {
+                const res = await fetch(`${API_BASE}/rooms/${roomId}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ room_price: parseFloat(targetPrice) })
+                });
+                await parseResponsePacket(res, "Price Schema Mutation Failed");
+                showToast("Asset Vector Adjusted", `Room ${roomId} tariff changed to $${targetPrice}.`);
+                loadDetailedRooms();
+                loadPriceHistoryLog();
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Price Override Routing"); }
+        }
+
+        async function inlineModifyRoomStatus(roomId, nextStatus) {
+            try {
+                const res = await fetch(`${API_BASE}/rooms/${roomId}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ status: nextStatus })
+                });
+                await parseResponsePacket(res, "Status Change Intercepted");
+                showToast("Asset Allocation State Swapped", `Room ${roomId} structural parameter is now '${nextStatus}'.`);
+                loadDetailedRooms();
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Status Mutation Trigger"); }
+        }
+
+        async function deactivatePhysicalRoom(roomId) {
+            if(!confirm(`Confirm operational teardown execution parameter for Room Asset #${roomId}?`)) return;
+            try {
+                const res = await fetch(`${API_BASE}/rooms/${roomId}/nonoperational`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders()
+                });
+                await parseResponsePacket(res, "Deactivation Failure");
+                showToast("Asset Taken Out of Operations", `Room ${roomId} designated state flagged as 'I' (Inactive).`, false);
+                loadDetailedRooms();
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Deactivation Automation"); }
+        }
+
+        async function loadPriceHistoryLog() {
+            try {
+                const res = await fetch(`${API_BASE}/price-history`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "Audit Log Core Extraction Halted");
+                const tbody = document.getElementById('price-history-rows');
+                tbody.innerHTML = data.map(p => {
+                    const delta = parseFloat(p.new_price) - parseFloat(p.old_price);
+                    return `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-2.5 px-4 text-slate-400">#PH-${p.p_history_id}</td>
+                            <td class="py-2.5 px-4 font-bold text-slate-900">Room ${p.room_id}</td>
+                            <td class="py-2.5 px-4 text-slate-500">$${parseFloat(p.old_price).toFixed(2)}</td>
+                            <td class="py-2.5 px-4 font-bold text-slate-900">$${parseFloat(p.new_price).toFixed(2)}</td>
+                            <td class="py-2.5 px-4 font-bold ${delta >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${delta >= 0 ? '+' : ''}$${delta.toFixed(2)}</td>
+                            <td class="py-2.5 px-4 text-slate-400 text-[11px]">${p.changed_at}</td>
+                            <td class="py-2.5 px-4 font-bold text-indigo-600 font-sans">${p.changed_by || 'System Automation'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Tailff History Syncer"); }
+        }
+
+        // SECTION 3 ACTIONS: BOOKING LIFECYCLES OVERRIDES (CHECK-IN, CHECK-OUT, CANCEL)
+        async function loadLedgerBookings() {
+            try {
+                const res = await fetch(`${API_BASE}/bookings`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "Booking Core View Refused");
+                const tbody = document.getElementById('ledger-booking-rows');
+                tbody.innerHTML = data.map(b => {
+                    let badge = "bg-slate-100 text-slate-600";
+                    if (b.status === 'Confirmed') badge = "bg-sky-100 text-sky-800 font-bold border border-sky-200";
+                    if (b.status === 'Checked In') badge = "bg-emerald-100 text-emerald-800 font-bold border border-emerald-200";
+                    if (b.status === 'Checked Out') badge = "bg-slate-200 text-slate-700 font-medium";
+                    if (b.status === 'Cancelled') badge = "bg-rose-100 text-rose-800 border border-rose-200";
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition-colors text-xs font-medium">
+                            <td class="py-3 px-3 font-mono text-slate-500">#BK-${b.bookingid || b.bookingID}</td>
+                            <td class="py-3 px-3 font-mono text-slate-900">#GS-${b.guestid || b.guestId}</td>
+                            <td class="py-3 px-3 font-bold text-indigo-600 font-mono">RM-${b.roomid || b.roomID}</td>
+                            <td class="py-3 px-3 text-slate-600">${b.check_in}</td>
+                            <td class="py-3 px-3 text-slate-600">${b.check_out}</td>
+                            <td class="py-3 px-3 font-mono font-bold text-slate-900">$${parseFloat(b.total_price).toFixed(2)}</td>
+                            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] tracking-wide uppercase ${badge}">${b.status}</span></td>
+                            <td class="py-3 px-3 text-right">
+                                <div class="flex items-center justify-end gap-1 font-sans">
+                                    ${b.status === 'Confirmed' ? `
+                                        <button onclick="overrideBookingLifecycle(${b.bookingid || b.bookingID}, 'check-in')" class="bg-emerald-600 text-white font-bold px-2 py-1 rounded text-[10px] hover:bg-emerald-700 transition-colors">Check-In</button>
+                                    ` : ''}
+                                    ${b.status === 'Checked In' ? `
+                                        <button onclick="overrideBookingLifecycle(${b.bookingid || b.bookingID}, 'check-out')" class="bg-amber-500 text-slate-950 font-bold px-2 py-1 rounded text-[10px] hover:bg-amber-600 transition-colors">Check-Out</button>
+                                    ` : ''}
+                                    ${(b.status !== 'Cancelled' && b.status !== 'Checked Out') ? `
+                                        <button onclick="overrideBookingLifecycle(${b.bookingid || b.bookingID}, 'cancel')" class="bg-rose-50 text-rose-600 border border-rose-200 px-2 py-1 rounded text-[10px] hover:bg-rose-100 transition-all">Cancel</button>
+                                    ` : '<span class="text-slate-300 text-[10px] font-mono italic">Terminal Phase</span>'}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Ledger Ledger Sync"); }
+        }
+
+        async function overrideBookingLifecycle(bookingId, routeAction) {
+            if (!confirm(`Authorize core administrative structural route transformation: [${routeAction.toUpperCase()}] for record ID #${bookingId}?`)) return;
+            try {
+                const res = await fetch(`${API_BASE}/bookings/${bookingId}/${routeAction}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders()
+                });
+                await parseResponsePacket(res, "Booking Mutator Route Blocked");
+                showToast("Booking State Mutated", `Transaction sequence parameters updated with action [${routeAction.toUpperCase()}].`);
+                loadLedgerBookings();
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Lifecycle Route Update"); }
+        }
+
+        async function loadLedgerWaitlist() {
+            try {
+                const res = await fetch(`${API_BASE}/waitlist`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "Waitlist Analytics Extraction Refused");
+                const tbody = document.getElementById('ledger-waitlist-rows');
+                tbody.innerHTML = data.length ? data.map(w => `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-2.5 px-4 font-bold text-slate-400">#WL-${w.waitlistid || w.waitlistID}</td>
+                        <td class="py-2.5 px-4 font-bold text-slate-900">#GS-${w.guestid || w.guestID}</td>
+                        <td class="py-2.5 px-4 text-indigo-600 font-bold font-sans">${w.roomtype}</td>
+                        <td class="py-2.5 px-4 text-slate-600">${w.desired_checkin || w.desired_check_in}</td>
+                        <td class="py-2.5 px-4 text-slate-600">${w.desired_checkout || w.desired_check_out}</td>
+                        <td class="py-2.5 px-4"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase tracking-wide">${w.status}</span></td>
+                        <td class="py-2.5 px-4 text-slate-400 text-[11px]">${w.requested_at || 'Instantaneous Insertion'}</td>
+                    </tr>
+                `).join('') : `<tr><td colspan="7" class="py-4 text-center text-slate-400 font-sans">No pending waitlist items present.</td></tr>`;
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Waitlist Sync Engine"); }
+        }
+
+        // SECTION 4 ACTIONS: ADMINISTRATIVE GUESTS MANAGEMENT
+        async function loadGuestLedger() {
+            try {
+                const res = await fetch(`${API_BASE}/guests`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "Master Customer Catalog Access Refused");
+                renderGuestRows(data);
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Customer Ledger Fetch"); }
+        }
+
+        async function lookupGuestById() {
+            const guestId = document.getElementById('search-guest-id').value;
+            if (!guestId) return;
+            try {
+                const res = await fetch(`${API_BASE}/guests/${guestId}`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "Administrative Index Search Refused");
+                renderGuestRows(data ? [data] : []);
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Index Lookup Query"); }
+        }
+
+        function renderGuestRows(data) {
+            const tbody = document.getElementById('guest-rows');
+            tbody.innerHTML = data.length ? data.map(g => `
+                <tr class="hover:bg-slate-50 transition-colors text-xs font-mono">
+                    <td class="py-2 px-3 font-bold text-slate-400">#GS-${g.guestid}</td>
+                    <td class="py-2 px-3 font-sans font-bold text-slate-900">${g.f_name} ${g.last_name || ''}</td>
+                    <td class="py-2 px-3 font-sans text-slate-500">${g.contact || '<span class="italic text-slate-300">Empty</span>'}</td>
+                    <td class="py-2 px-3 text-indigo-600 font-bold">${g.email || '<span class="italic text-slate-300">None</span>'}</td>
+                </tr>
+            `).join('') : `<tr><td colspan="4" class="py-4 text-center text-slate-400 font-sans">No matching customer profile found in the active context.</td></tr>`;
+        }
+
+        // SECTION 5 ACTIONS: AUDITS TRAILS & USERS SECURITY
+        async function loadSystemUsers() {
+            try {
+                const res = await fetch(`${API_BASE}/users`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "System Catalog Interrogation Revoked");
+                const tbody = document.getElementById('system-users-rows');
+                tbody.innerHTML = data.map(u => `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${u.username}</td>
+                        <td class="py-2.5 px-3 font-sans font-bold text-indigo-600"><span class="bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded text-[10px] uppercase tracking-wide">${u.using_role}</span></td>
+                        <td class="py-2.5 px-3 text-slate-400 font-mono">${u.guestid || u.guestId || 'N/A (Staff)'}</td>
+                    </tr>
+                `).join('');
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "User Registry Sync"); }
+        }
+
+        async function loadRoomHistoryLog() {
+            try {
+                const res = await fetch(`${API_BASE}/room-history`, { headers: getAuthHeaders() });
+                const data = await parseResponsePacket(res, "Lifecycle Audit Extraction Refused");
+                const tbody = document.getElementById('room-history-rows');
+                
+                tbody.innerHTML = data.length ? data.map(h => {
+                    let statusColor = "bg-slate-100 text-slate-700";
+                    if(h.status === 'A') statusColor = "bg-emerald-100 text-emerald-800 font-bold";
+                    if(h.status === 'O') statusColor = "bg-indigo-100 text-indigo-800 font-bold";
+                    if(h.status === 'D') statusColor = "bg-amber-100 text-amber-800 font-bold";
+                    if(h.status === 'I') statusColor = "bg-rose-100 text-rose-800 font-bold";
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="py-2.5 px-3 text-slate-400">#RH-${h.history_id || h.r_history_id || h.id || 0}</td>
+                            <td class="py-2.5 px-3 font-bold text-slate-900">Room #${h.room_id}</td>
+                            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] tracking-wide uppercase ${statusColor}">${h.status}</span></td>
+                            <td class="py-2.5 px-3 text-slate-400 text-[11px]">${h.changed_at}</td>
+                            <td class="py-2.5 px-3 font-sans text-indigo-600 font-bold">${h.changed_by || 'System Core Trigger'}</td>
+                        </tr>
+                    `;
+                }).join('') : `<tr><td colspan="5" class="py-4 text-center text-slate-400 font-sans">No historical status modifications recorded inside schema metrics.</td></tr>`;
+            } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Asset Tracking Extraction"); }
+        }
+
+        // =====================================================================
+        // INTEGRATED RECEPTION DESK CONSOLE SYSTEM FUNCTIONS
+        // =====================================================================
+        function setBaseDateConstraints() {
+            const today = new Date().toLocaleDateString('en-CA'); 
+            const checkinInput = document.getElementById('form-checkin');
+            const checkoutInput = document.getElementById('form-checkout');
+            if(checkinInput && checkoutInput) {
+                checkinInput.min = today;
+                checkoutInput.min = today;
+            }
+        }
+
+        function toggleOpsForm(mode) {
+            targetedMode = mode;
+            
+            const guestRegFields = document.getElementById('wrapper-guest-registration-fields');
+            const reservationFields = document.getElementById('wrapper-transactional-reservation-fields');
+            const bookingOnlyFields = document.getElementById('wrapper-booking-only-fields');
+            
+            const btnBook = document.getElementById('toggle-ops-book');
+            const btnWait = document.getElementById('toggle-ops-waitlist');
+            const btnGuest = document.getElementById('toggle-ops-guest');
+            
+            const title = document.getElementById('ops-title');
+            const desc = document.getElementById('ops-desc');
+            const submitTxt = document.getElementById('submit-btn-text');
+
+            setFieldsRequiredState('#wrapper-guest-registration-fields input', false);
+            setFieldsRequiredState('#wrapper-transactional-reservation-fields select, #wrapper-transactional-reservation-fields input', false);
+            document.getElementById('form-guest-fname').required = false;
+
+            btnBook.className = btnWait.className = btnGuest.className = "px-2.5 py-1 rounded-lg text-[11px] font-medium transition text-slate-600 hover:text-slate-900 cursor-pointer";
+
+            if (mode === 'book') {
+                guestRegFields.classList.add('hidden');
+                reservationFields.classList.remove('hidden');
+                bookingOnlyFields.classList.remove('hidden');
+                
+                document.getElementById('form-price').required = true;
+                document.getElementById('form-room-type').required = true;
+                document.getElementById('form-checkin').required = true;
+                document.getElementById('form-checkout').required = true;
+
+                btnBook.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold transition shadow-xs bg-white text-indigo-700 cursor-pointer";
+                title.innerText = "Execute Override Booking";
+                desc.innerText = "Saves manual bookings bypassing front-facing logic tiers.";
+                submitTxt.innerText = "Commit Reservation Record";
+                recalculateTimelineBounds();
+            } 
+            else if (mode === 'waitlist') {
+                guestRegFields.classList.add('hidden');
+                reservationFields.classList.remove('hidden');
+                bookingOnlyFields.classList.add('hidden');
+
+                document.getElementById('form-room-type').required = true;
+                document.getElementById('form-checkin').required = true;
+                document.getElementById('form-checkout').required = true;
+
+                btnWait.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold transition shadow-xs bg-white text-indigo-700 cursor-pointer";
+                title.innerText = "Queue Customer on Waitlist";
+                desc.innerText = "Pushes client requirements directly into the room displacement backlog queue.";
+                submitTxt.innerText = "Append to System Waitlist";
+            } 
+            else if (mode === 'guest') {
+                guestRegFields.classList.remove('hidden');
+                reservationFields.classList.add('hidden');
+                
+                document.getElementById('form-guest-fname').required = true;
+
+                btnGuest.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold transition shadow-xs bg-white text-indigo-700 cursor-pointer";
+                title.innerText = "Register New Customer Account";
+                desc.innerText = "Inserts profile card records into database catalog mappings directly.";
+                submitTxt.innerText = "Save Guest File Profile";
+            }
+            lucide.createIcons();
+        }
+
+        function setFieldsRequiredState(selector, isRequired) {
+            document.querySelectorAll(selector).forEach(el => {
+                if (el.id !== 'form-guest-lname' && el.id !== 'form-guest-contact' && el.id !== 'form-guest-email' && el.id !== 'guest-search-input') {
+                    el.required = isRequired;
+                }
+            });
+        }
+
+        function filterGuestDropdownLookup() {
+            const input = document.getElementById('guest-search-input');
+            const searchVal = input.value.toLowerCase().trim();
+            const resultsBox = document.getElementById('guest-search-results-box');
+            
+            if (!searchVal) {
+                resultsBox.classList.add('hidden');
+                return;
+            }
+
+            const tracks = cachedGuests.filter(g => 
+                g.f_name.toLowerCase().includes(searchVal) || 
+                (g.last_name && g.last_name.toLowerCase().includes(searchVal)) ||
+                g.guestid.toString().includes(searchVal)
+            );
+
+            resultsBox.innerHTML = '';
+            if (tracks.length === 0) {
+                resultsBox.innerHTML = `<div class="p-3 text-xs text-slate-400 italic font-medium">No matching profiles recorded.</div>`;
+            } else {
+                tracks.forEach(g => {
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className = "w-full text-left px-4 py-2 text-xs font-semibold hover:bg-slate-50 text-slate-700 flex justify-between items-center cursor-pointer";
+                    row.innerHTML = `
+                        <span>${g.f_name} ${g.last_name || ''}</span>
+                        <span class="font-mono text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100/60 px-1.5 py-0.5 rounded">ID: ${g.guestid}</span>
+                    `;
+                    row.onclick = () => {
+                        document.getElementById('guest-search-input').value = `${g.f_name} ${g.last_name || ''}`;
+                        document.getElementById('form-guest-id').value = g.guestid;
+                        resultsBox.classList.add('hidden');
+                    };
+                    resultsBox.appendChild(row);
+                });
+            }
+            resultsBox.classList.remove('hidden');
+        }
+
+        async function recalculateTimelineBounds() {
+            const checkin = document.getElementById('form-checkin').value;
+            const checkoutInput = document.getElementById('form-checkout');
+            let checkout = checkoutInput.value;
+
+            if (checkin) {
+                const dayOffset = new Date(checkin);
+                dayOffset.setDate(dayOffset.getDate() + 1);
+                checkoutInput.min = dayOffset.toISOString().split('T')[0];
+                
+                if (checkout && checkout <= checkin) {
+                    checkoutInput.value = '';
+                    checkout = '';
+                }
+            }
+
+            const alertBox = document.getElementById('duration-alert');
+            const gridContainer = document.getElementById('available-rooms-container');
+            
+            if (targetedMode !== 'book') return;
+
+            if (!checkin || !checkout) {
+                alertBox.classList.remove('hidden');
+                gridContainer.innerHTML = '';
+                document.getElementById('form-price').value = '';
+                return;
+            }
+
+            alertBox.classList.add('hidden');
+            
+            try {
+                const url = `${API_ORIGIN}/api/manager/rooms`;
+                const roomsResponse = await fetch(url, { headers: getAuthHeaders() });
+                if (roomsResponse.ok) {
+                    const allRooms = await roomsResponse.json();
+                    cachedRoomsInventory = allRooms.filter(r => r.status === 'A');
+                }
+            } catch (e) {
+                console.error("Inventory calculation matrix breakdown:", e);
+            }
+
+            renderFilteredAvailableRooms();
+            computeDynamicTariffValue(checkin, checkout);
+        }
+
+        function computeDynamicTariffValue(inDate, outDate) {
+            const selectedType = document.getElementById('form-room-type').value;
+            const priceInput = document.getElementById('form-price');
+            
+            if(!selectedType) return;
+
+            const targetTier = cachedRoomTiers.find(t => (t.roomtype || t.room_type) === selectedType);
+            if(!targetTier) return;
+
+            const durationNights = Math.ceil((new Date(outDate) - new Date(inDate)) / (1000 * 60 * 60 * 24));
+            if(durationNights > 0) {
+                const baseRate = targetTier.base_room_price || targetTier.room_price || 0;
+                priceInput.value = (durationNights * parseFloat(baseRate)).toFixed(2);
+            } else {
+                priceInput.value = '';
+            }
+        }
+
+        function handleRoomTypeSelectionChange() {
+            electedRoomId = null; 
+            recalculateTimelineBounds();
+        }
+
+        function renderFilteredAvailableRooms() {
+            const selectedType = document.getElementById('form-room-type').value;
+            const gridContainer = document.getElementById('available-rooms-container');
+            gridContainer.innerHTML = '';
+
+            if(!selectedType) return;
+
+            const operationalVacancies = cachedRoomsInventory.filter(r => (r.roomtype || r.room_type) === selectedType);
+
+            if(operationalVacancies.length === 0) {
+                gridContainer.innerHTML = `<div class="col-span-full text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-100 p-2 rounded-xl flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5"></i> No units free. Use Waitlist configuration tab options instead.</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            operationalVacancies.forEach(room => {
+                const rId = room.roomid || room.room_id;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.onclick = () => selectPhysicalRoomUnitId(rId, button);
+                button.className = electedRoomId === rId
+                    ? "p-2 rounded-xl border-2 font-mono text-xs font-bold text-center bg-indigo-600 text-white border-indigo-700 shadow-xs cursor-pointer"
+                    : "p-2 rounded-xl border border-slate-200 font-mono text-xs font-semibold text-center text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer shadow-3xs";
+                button.innerText = `Rm ${rId}`;
+                gridContainer.appendChild(button);
+            });
+        }
+
+        function selectPhysicalRoomUnitId(id, elementNode) {
+            electedRoomId = id;
+            document.querySelectorAll('#available-rooms-container button').forEach(btn => {
+                btn.className = "p-2 rounded-xl border border-slate-200 font-mono text-xs font-semibold text-center text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer shadow-3xs";
+            });
+            elementNode.className = "p-2 rounded-xl border-2 font-mono text-xs font-bold text-center bg-indigo-600 text-white border-indigo-700 shadow-xs cursor-pointer";
+        }
+
+        async function loadDeskOpsInitializationData() {
+            try {
+                const guestRes = await fetch(`${API_BASE}/guests`, { headers: getAuthHeaders() });
+                cachedGuests = await parseResponsePacket(guestRes, "Customer Catalog Extraction Blocked");
+
+                const typeResponse = await fetch(`${API_BASE}/room-types`, { headers: getAuthHeaders() });
+                cachedRoomTiers = await parseResponsePacket(typeResponse, "Structural Layout Definitions Failed");
+
+                const typeSelect = document.getElementById('form-room-type');
+                const currentVal = typeSelect.value;
+                typeSelect.innerHTML = '<option value="" disabled selected>Select structural code...</option>';
+                
+                cachedRoomTiers.forEach(t => {
+                    const code = t.roomtype || t.room_type;
+                    const rate = t.base_room_price || t.room_price || 0;
+                    const opt = document.createElement('option');
+                    opt.value = code;
+                    opt.innerText = `Category Tier ${code} ($${parseFloat(rate).toFixed(2)}/nt)`;
+                    typeSelect.appendChild(opt);
+                });
+                if(currentVal) typeSelect.value = currentVal;
+
+                resetOperationsConsole();
+            } catch (err) { console.error(err); }
+        }
+
+        async function handleOpsFormSubmit(e) {
+            e.preventDefault();
+            
+            if (targetedMode === 'guest') {
+                const payload = {
+                    f_name: document.getElementById('form-guest-fname').value.trim(),
+                    last_name: document.getElementById('form-guest-lname').value.trim() || null,
+                    contact: document.getElementById('form-guest-contact').value.trim() || null,
+                    email: document.getElementById('form-guest-email').value.trim() || null
+                };
+
+                try {
+                    const res = await fetch(`${API_BASE}/guests`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(payload)
+                    });
+                    await parseResponsePacket(res, "Guest Identity Allocation Halted");
+                    showToast("Guest Account Written", "Customer data committed to master record tables.");
+                    await loadDeskOpsInitializationData();
+                    loadGuestLedger();
+                } catch (err){ if(err.name === 'TypeError') handleNetworkError(err, "Guest Registry Allocation"); }
+                return;
+            }
+
+            const guestIdVal = document.getElementById('form-guest-id').value;
+            if (!guestIdVal) {
+                showToast("Identity Verification Fault", "You must type and select an existing profile record card match.", true);
+                return;
+            }
+
+            const checkinVal = document.getElementById('form-checkin').value;
+            const checkoutVal = document.getElementById('form-checkout').value;
+
+            if (targetedMode === 'book') {
+                if(!electedRoomId) {
+                    showToast("Asset Assignment Required", "Highlight a specific available physical room entity element node above first.", true);
+                    return;
+                }
+
+                const payload = {
+                    guest_id: parseInt(guestIdVal),
+                    room_id: parseInt(electedRoomId),
+                    check_in: checkinVal,
+                    check_out: checkoutVal,
+                    total_price: parseFloat(document.getElementById('form-price').value)
+                };
+
+                try {
+                    const res = await fetch(`${API_BASE}/book`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(payload)
+                    });
+                    await parseResponsePacket(res, "Executive Ledger Injection Blocked");
+                    showToast("Reservation Record Written", "Manual override transaction parameters logged safely.");
+                    resetOperationsConsole();
+                    switchTab('ledger');
+                } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Manual Override Request"); }
+            } 
+            else if (targetedMode === 'waitlist') {
+                const payload = {
+                    guest_id: parseInt(guestIdVal),
+                    room_type: document.getElementById('form-room-type').value,
+                    desired_check_in: checkinVal,
+                    desired_check_out: checkoutVal
+                };
+
+                try {
+                    const res = await fetch(`${API_BASE}/waitlist`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(payload)
+                    });
+                    await parseResponsePacket(res, "Waitlist Overrule Injection Refused");
+                    showToast("Waitlist Log Entry Saved", "Client structural priorities indexed inside backlog records matrix.");
+                    resetOperationsConsole();
+                    switchTab('ledger');
+                } catch(err){ if(err.name === 'TypeError') handleNetworkError(err, "Waitlist Priority Push"); }
+            }
+        }
+
+        function resetOperationsConsole() {
+            document.getElementById('desk-ops-form').reset();
+            document.getElementById('form-guest-id').value = '';
+            document.getElementById('guest-search-results-box').classList.add('hidden');
+            electedRoomId = null;
+            document.getElementById('available-rooms-container').innerHTML = '';
+            document.getElementById('duration-alert').classList.remove('hidden');
+            setBaseDateConstraints();
+        }
+
+        document.addEventListener('click', (e) => {
+            const box = document.getElementById('guest-search-results-box');
+            const input = document.getElementById('guest-search-input');
+            if (box && e.target !== input && e.target !== box) {
+                box.classList.add('hidden');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadFinancialAnalytics();
+        });
+    </script>
+</body>
+</html>
